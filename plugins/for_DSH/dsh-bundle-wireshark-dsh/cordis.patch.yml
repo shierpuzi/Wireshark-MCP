@@ -1,0 +1,44 @@
+# Host-plugin bundle: DSH-side compensation for the wireshark-mcp bridge.
+#
+# Three gaps this row fills, because the upstream server will not change:
+#
+# 1. dsh-mcp-client bridges tools and resources only, so the server's six MCP
+#    prompts (security_audit, performance_analysis, incident_response,
+#    traffic_overview, analyze_with_hypothesis, investigate_alert) never reach
+#    DSH. The plugin re-publishes each as a /wireshark-* slash command.
+# 2. The bridge keeps name/description/inputSchema/outputSchema and drops MCP
+#    annotations, so the 13 readOnlyHint=false tools look like the 41 read-only
+#    ones. The plugin registers a tools.guard() denial for those 13 only.
+# 3. Five tools are unusable or lossy under DSH (see eval/tool-matrix.md), so
+#    the plugin removes them from the model-facing surface with a scoped
+#    tools.restrict(), reapplied whenever the tool surface changes.
+#
+# serverName must match the existing @dsh-wireshark/connection row's serverName: it
+# is the prefix the guard and the playbooks use (mcp__<serverName>__<tool>).
+- insert:
+    - id: wireshark-dsh
+      name: '@dsh-wireshark/plugin'
+      config:
+        serverName: wireshark
+        allowedRoots:
+          - '<work>'
+          - '<captures>'
+        indexDir: '<work>\index'
+        relativeTo: '<workspace>'
+        writeGuardEnabled: true
+        hideBrokenTools: true
+        # Raw server names (no mcp__ prefix; the plugin adds it). Each is hidden
+        # because eval/tool-matrix.md measured it as unusable here:
+        #   read_packets    - DEPRECATED, and 74,468 chars capped to 16,000 (78.5% lost)
+        #   flow_graph      - up to 5,000,000 chars capped to 16,000 (99.7% lost)
+        #   decrypt_wpa     - its -o 80211_keys form is rejected by tshark 4.6.10 for every passphrase
+        #   geoip_enrich    - no geoip2 package and no GeoLite2 mmdb, so always DependencyMissing
+        #   yara_scan       - no yara-python package, so always DependencyMissing
+        # Install the missing pieces, or drop a name from this list, to get the
+        # tool back. hideBrokenTools: false restores all five at once.
+        hiddenTools:
+          - 'wireshark_read_packets'
+          - 'wireshark_flow_graph'
+          - 'wireshark_decrypt_wpa'
+          - 'wireshark_geoip_enrich'
+          - 'wireshark_yara_scan'

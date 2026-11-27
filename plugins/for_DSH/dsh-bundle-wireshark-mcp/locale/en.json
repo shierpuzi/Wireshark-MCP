@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Wireshark packet analysis",
+    "description": "Connects the wireshark-mcp stdio server so the agent can analyze pcap/pcapng captures with 54 tshark-backed tools: protocol statistics, field extraction, stream following, TLS/WPA decryption, security detectors and live capture.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,39 @@
+# Configuration-only bundle: one stdio MCP client instance for wireshark-mcp.
+#
+# - serverName becomes the model-facing namespace: tools appear as
+#   mcp__wireshark__<tool>.
+# - WIRESHARK_MCP_*_PATH points at the G: installation explicitly, because the
+#   Wireshark installer does not add its directory to PATH.
+# - WIRESHARK_MCP_ALLOWED_DIRS gates every file-creating tool and also confines
+#   capture reads. Add or replace roots here as needed.
+# - failOnStartupError stays false so a broken server can never block DSH boot.
+- insert:
+    - id: wireshark-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: wireshark
+        transport: stdio
+        command: '<venv>\Scripts\python.exe'
+        args:
+          - '-u'
+          - '-m'
+          - 'wireshark_mcp.server'
+          - 'serve'
+          - '--profile'
+          - 'full'
+        cwd: '<workspace>'
+        toolCallTimeoutMs: 300000
+        startupTimeoutMs: 120000
+        failOnStartupError: false
+        env:
+          PYTHONIOENCODING: 'utf-8'
+          PYTHONUNBUFFERED: '1'
+          WIRESHARK_MCP_TSHARK_PATH: '<wireshark>\tshark.exe'
+          WIRESHARK_MCP_CAPINFOS_PATH: '<wireshark>\capinfos.exe'
+          WIRESHARK_MCP_MERGECAP_PATH: '<wireshark>\mergecap.exe'
+          WIRESHARK_MCP_EDITCAP_PATH: '<wireshark>\editcap.exe'
+          WIRESHARK_MCP_DUMPCAP_PATH: '<wireshark>\dumpcap.exe'
+          WIRESHARK_MCP_TEXT2PCAP_PATH: '<wireshark>\text2pcap.exe'
+          WIRESHARK_MCP_ALLOWED_DIRS: '<work>,<captures>'
+          WIRESHARK_MCP_INDEX_DIR: '<work>\index'
+          WIRESHARK_MCP_MAX_RESULT_CHARS: '16000'

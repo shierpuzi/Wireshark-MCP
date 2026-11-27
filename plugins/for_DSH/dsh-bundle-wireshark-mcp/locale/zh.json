@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Wireshark 抓包分析",
+    "description": "接入 wireshark-mcp（stdio）服务器，让 agent 用 54 个基于 tshark 的工具分析 pcap/pcapng：协议统计、字段提取、跟随流、TLS/WPA 解密、安全检测与实时抓包。",
+    "detail": "docs/DETAIL.md"
+  }
+}

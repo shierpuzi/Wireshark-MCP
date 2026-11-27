@@ -1,0 +1,24 @@
+{
+  "name": "@dsh-wireshark/plugin",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DSH-side compensation for wireshark-mcp: re-publishes the six MCP prompts as /wireshark-* slash commands and guards the 13 file-writing tools with a write-root check.",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

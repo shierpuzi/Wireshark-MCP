@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Wireshark analysis commands, write guard, and tool trim",
+    "description": "Fills three gaps the wireshark-mcp bridge leaves: the server's six analysis prompts become /wireshark-* slash commands, the 13 file-writing tools get a write-root check that the dropped MCP annotations can no longer express, and five tools that cannot work or that DSH truncates to uselessness are removed from the tool list.",
+    "detail": "docs/DETAIL.md"
+  }
+}

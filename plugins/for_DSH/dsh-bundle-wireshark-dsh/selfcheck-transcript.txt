@@ -1,0 +1,149 @@
+### 1. JavaScript syntax: node --check index.js
+$ node --check index.js
+[exit code: 0]
+
+### 2. JavaScript syntax: node --check selfcheck.mjs
+$ node --check selfcheck.mjs
+[exit code: 0]
+
+### 3. YAML and JSON parse: python check-manifests.py
+$ python check-manifests.py
+== YAML: cordis.patch.yml ==
+ok   parsed: 1 document(s)
+ok   top-level node is a list: list
+ok   entry has exactly the `insert` op: ['insert']
+ok   row id/name: id='wireshark-dsh' name='@dsh-wireshark/plugin'
+ok   config.serverName: 'wireshark'
+ok   config.allowedRoots is a 2-string list: ['<work>', '<captures>']
+ok   config.indexDir ends with \index: '<work>\\index'
+ok   config.relativeTo: '<workspace>'
+ok   config.writeGuardEnabled is bool true: True
+ok   config.hideBrokenTools is bool true: True
+ok   config.hiddenTools is the 5 recorded raw names: ['wireshark_read_packets', 'wireshark_flow_graph', 'wireshark_decrypt_wpa', 'wireshark_geoip_enrich', 'wireshark_yara_scan']
+ok   config.hiddenTools carries no mcp__ prefix: ['wireshark_read_packets', 'wireshark_flow_graph', 'wireshark_decrypt_wpa', 'wireshark_geoip_enrich', 'wireshark_yara_scan']
+
+== JSON: package.json ==
+ok   parsed
+ok   name is @dsh-wireshark/plugin: '@dsh-wireshark/plugin'
+ok   version is 1.0.0: '1.0.0'
+ok   private is true: True
+ok   type is module: 'module'
+ok   exports has .: './index.js'
+ok   exports has ./locale/*.json: './locale/*.json'
+ok   exports has ./icon: './icon.svg'
+ok   exports['.'] is ./index.js: './index.js'
+ok   dsh.bundle.patch is ./cordis.patch.yml: './cordis.patch.yml'
+ok   files lists index.js, patch, locales, docs, icon: ['index.js', 'cordis.patch.yml', 'locale/*.json', 'docs', 'icon.svg']
+
+== JSON: locale/en.json, locale/zh.json ==
+ok   locale/en.json parsed
+ok     meta.title is a non-empty string
+ok     meta.description is a non-empty string
+ok     meta.detail is a non-empty string
+ok     meta.detail is docs/DETAIL.md: 'docs/DETAIL.md'
+ok     declared detail file exists: 'docs/DETAIL.md'
+ok   locale/zh.json parsed
+ok     meta.title is a non-empty string
+ok     meta.description is a non-empty string
+ok     meta.detail is a non-empty string
+ok     meta.detail is docs/DETAIL.md: 'docs/DETAIL.md'
+ok     declared detail file exists: 'docs/DETAIL.md'
+
+== 0 failing assertion(s) ==
+[exit code: 0]
+
+### 4. Behavior harness: node selfcheck.mjs
+$ node selfcheck.mjs
+# 1. guard scope: only the 13 write tools are inspected
+ok   WRITE_TOOLS has exactly 13 entries and matches the recorded dump
+ok   every one of the 41 read-only tools returns undefined even with an out-of-root path
+ok   an unrelated or non-wireshark tool name returns undefined
+
+# 2. guard denials: out-of-root writes on the 13 write tools
+ok   each caller-path write tool is denied outside the roots, with structured identity
+ok   wireshark_index and wireshark_case accept no caller path and are never denied
+ok   in-root writes on both roots are allowed
+ok   a .. traversal that escapes a root is denied
+ok   a Windows device path or alternate data stream is denied with its own code
+ok   empty, missing, or non-string path arguments leave the call alone (the server owns its own schema errors)
+ok   critical casing and separators: a root prefix that is not a directory boundary is denied
+ok   an empty allowedRoots list denies every caller-path write
+ok   prototype keys and near-miss names are not mistaken for guarded tools
+ok   a frozen execution object and a string-array path argument are handled
+
+# 3. slash command names and grammar
+ok   the six playbook command names equal the recorded set
+ok   every command name satisfies the dsh-commands grammar /^[a-z][a-z0-9_-]*$/u
+
+# 4. playbook rendering
+ok   /wireshark-audit renders a playbook naming only recorded tools in the public namespace
+ok   /wireshark-perf renders a playbook naming only recorded tools in the public namespace
+ok   /wireshark-incident renders a playbook naming only recorded tools in the public namespace
+ok   /wireshark-overview renders a playbook naming only recorded tools in the public namespace
+ok   /wireshark-hypothesis renders a playbook naming only recorded tools in the public namespace
+ok   /wireshark-alert renders a playbook naming only recorded tools in the public namespace
+ok   /wireshark-alert requires the IOC field
+ok   /wireshark-hypothesis works without a hypothesis and quotes one when given
+
+# 5. command input errors never throw
+ok   /wireshark-audit rejects empty input with a usage line instead of throwing
+ok   /wireshark-audit rejects a missing file and an out-of-root file
+ok   /wireshark-perf rejects empty input with a usage line instead of throwing
+ok   /wireshark-perf rejects a missing file and an out-of-root file
+ok   /wireshark-incident rejects empty input with a usage line instead of throwing
+ok   /wireshark-incident rejects a missing file and an out-of-root file
+ok   /wireshark-overview rejects empty input with a usage line instead of throwing
+ok   /wireshark-overview rejects a missing file and an out-of-root file
+ok   /wireshark-hypothesis rejects empty input with a usage line instead of throwing
+ok   /wireshark-hypothesis rejects a missing file and an out-of-root file
+ok   /wireshark-alert rejects empty input with a usage line instead of throwing
+ok   /wireshark-alert rejects a missing file and an out-of-root file
+
+# 6. apply() on a fake context
+ok   apply() registers the guard plus all seven commands
+ok   the guard registered by apply() denies an out-of-root write
+ok   registered handlers return CommandResult shapes
+ok   apply() survives a context without commands or without tools.guard
+ok   apply() survives an empty or hostile config
+
+# 7. /wireshark-doctor report
+ok   doctor separates registered from effective and states the identity
+ok   an agent scope without the filter makes the identity fail loudly
+ok   doctor flags an unguarded new writer and a missing connection
+
+# 8. bundle files referenced by the manifest exist
+ok   package.json exports and files resolve on disk
+ok   the icon is a single self-contained 36x36 SVG with no script, style, text, or image element
+
+# 9. tool-surface trim (hiddenTools)
+ok   the five default hidden names are exactly the ones the eval measured
+ok   every default hidden name carries a recorded reason
+ok   defaults: the trimmer hides all five once the server registers them
+ok   hiddenTools=[] registers no restriction at all
+ok   hideBrokenTools=false registers no restriction, even with names configured
+ok   a name the server does not register is skipped, not thrown
+ok   nothing registered yet: no restriction, no throw, retried later
+ok   a scoped restrict() failure is logged and does not propagate
+ok   re-application REPLACES the filter instead of stacking another one
+ok   forget() drops bookkeeping only; the agent scope owns the real unwind
+ok   one agent cannot disturb another agent's filter
+ok   re-entrant sync (tools/change fired by our own restrict) does not recurse or stack
+ok   apply() registers the trimmer and reacts to tools/change and agent events
+ok   doctor reports hidden tools, reasons, and the restore switch
+ok   doctor says "none" when the trim is switched off
+ok   describe() aggregates over 12 agents without listing their names
+ok   doctor stays one line even with 12 agents, and reports the aggregate
+ok   an inconsistency names at most 3 agents then "… and N more"
+ok   a configured name absent from this profile is reported as not present, not as effective
+ok   doctor reports nothing applied when no configured name is registered
+ok   hiddenTools accepts public names and delimited strings
+ok   resolveHiddenTools splits registered from missing without throwing
+ok   an unreachable agent registry degrades silently and the trim waits for agent/created
+ok   doctor reports the post-trim effective surface with its own split
+ok   the shipped cordis.patch.yml config yields the documented doctor numbers
+ok   the two doctor sections agree: hidden + effective = registered
+
+# 71 checks, 0 failed; exit code 0
+[exit code: 0]
+
+### summary: 4 steps, 0 failed

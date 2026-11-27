@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Wireshark 分析命令、写盘守卫与工具面裁剪",
+    "description": "补上 wireshark-mcp 桥接丢的三块：把服务端 6 个分析 prompt 变成 /wireshark-* 斜杠命令；给 13 个写盘工具加上允许根检查（MCP 注解被丢弃后这层限制就没了）；把 5 个在本机必然失败或被 DSH 截断到没法用的工具从工具面里摘掉。",
+    "detail": "docs/DETAIL.md"
+  }
+}
